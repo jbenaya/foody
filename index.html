@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOODY — Premium Food Delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0D0B0A;
+    --bg-card:#161210;
+    --bg-card-hover:#1E1A17;
+    --ink:#F5F1EA;
+    --ink-dim:#A89F94;
+    --flame:#E8451A;
+    --flame-glow:rgba(232,69,26,0.25);
+    --mustard:#F2A900;
+    --fresh:#2F6B4F;
+    --fresh-glow:rgba(47,107,79,0.2);
+    --gold:#C9A84C;
+    --gold-glow:rgba(201,168,76,0.15);
+    --line:#2A2520;
+    --line-light:#3A3530;
+    --gray:#6B635A;
+    --glass:rgba(22,18,16,0.85);
+    --shadow:0 8px 32px rgba(0,0,0,0.5);
+    --shadow-hover:0 16px 48px rgba(0,0,0,0.7);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      linear-gradient(180deg, rgba(13,11,10,0.92) 0%, rgba(13,11,10,0.88) 100%),
+      url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920&q=80') center/cover fixed no-repeat;
+    color:var(--ink);
+    font-family:'Space Mono', monospace;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3, .display{
+    font-family:'Archivo Black', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:-0.01em;
+    line-height:0.95;
+  }
+  .serif{font-family:'Playfair Display', serif; text-transform:none; letter-spacing:normal; font-style:italic;}
+  a{color:inherit; text-decoration:none;}
+  img{display:block; max-width:100%;}
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg-deep);}
+  ::-webkit-scrollbar-thumb{background:var(--line-light); border-radius:3px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--flame);}
+
+  /* ===== NAV ===== */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 40px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    position:sticky; top:0; background:rgba(13,11,10,0.75); backdrop-filter:blur(20px); z-index:50;
+    transition:border-color .3s;
+  }
+  header.scrolled{border-bottom-color:rgba(232,69,26,0.4); background:rgba(13,11,10,0.9);}
+  .logo{
+    display:flex; align-items:center; gap:12px;
+    font-family:'Archivo Black', sans-serif;
+    font-size:24px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .logo .dot{
+    width:10px; height:10px; background:var(--flame); border-radius:50%;
+    animation:pulse 2s infinite ease-in-out;
+    box-shadow:0 0 12px var(--flame-glow);
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1); opacity:1;}
+    50%{transform:scale(1.5); opacity:0.4;}
+  }
+  .nav-right{display:flex; align-items:center; gap:24px;}
+  .nav-link{
+    font-size:12px; text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--ink-dim); transition:color .2s; cursor:pointer;
+  }
+  .nav-link:hover{color:var(--flame);}
+  .cart-btn{
+    display:flex; align-items:center; gap:10px;
+    background:var(--flame); color:var(--ink);
+    padding:12px 24px 12px 20px; border:none; cursor:pointer;
+    font-family:'Space Mono', monospace; font-weight:700; font-size:12px;
+    text-transform:uppercase; letter-spacing:0.08em;
+    transition:all .3s cubic-bezier(0.4,0,0.2,1); position:relative; overflow:hidden;
+    border-radius:50px 12px 50px 12px;
+    box-shadow:0 4px 16px rgba(232,69,26,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .cart-btn::before{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%);
+    transform:translateX(-100%); transition:transform .6s;
+  }
+  .cart-btn:hover::before{transform:translateX(100%);}
+  .cart-btn:hover{
+    box-shadow:0 8px 32px var(--flame-glow), 0 0 0 2px rgba(232,69,26,0.2);
+    transform:translateY(-2px) scale(1.02);
+    border-radius:12px 50px 12px 50px;
+  }
+  .cart-btn:active{transform:translateY(0) scale(0.98);}
+  .cart-count{
+    background:var(--bg-deep); color:var(--flame);
+    border-radius:50%; width:22px; height:22px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700;
+    box-shadow:0 0 8px rgba(232,69,26,0.4);
+    animation:countPop 0.3s ease both;
+  }
+  @keyframes countPop{
+    0%{transform:scale(0.5); opacity:0;}
+    60%{transform:scale(1.2);}
+    100%{transform:scale(1); opacity:1;}
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    padding:100px 40px 80px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(232,69,26,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.08) 0%, transparent 40%),
+      transparent;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><circle cx="30" cy="30" r="0.5" fill="%232A2520"/></svg>');
+    opacity:0.4; pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--flame); font-weight:700; margin-bottom:20px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero h1{
+    font-size:clamp(48px, 8vw, 96px);
+    max-width:900px;
+    background:linear-gradient(135deg, var(--ink) 0%, var(--ink-dim) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero h1 .flame-word{
+    background:linear-gradient(135deg, var(--flame) 0%, var(--mustard) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero-sub{
+    max-width:540px; margin-top:28px; font-size:15px; line-height:1.7; color:var(--ink-dim);
+  }
+  .hero-stamp{
+    position:absolute; top:80px; right:80px;
+    border:2px solid var(--flame); color:var(--flame);
+    padding:14px 24px; font-family:'Archivo Black',sans-serif;
+    font-size:18px; transform:rotate(12deg);
+    letter-spacing:0.05em; opacity:0.8;
+    animation:stampFloat 4s ease-in-out infinite;
+  }
+  @keyframes stampFloat{
+    0%,100%{transform:rotate(12deg) translateY(0);}
+    50%{transform:rotate(12deg) translateY(-8px);}
+  }
+  .hero-stats{
+    display:flex; gap:48px; margin-top:48px;
+  }
+  .hero-stat h4{font-family:'Archivo Black'; font-size:32px; color:var(--flame);}
+  .hero-stat p{font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:var(--gray); margin-top:4px;}
+  @media (max-width:900px){ .hero-stamp{display:none;} .hero-stats{gap:24px;} }
+  @media (max-width:600px){ .hero-stats{flex-direction:column; gap:16px;} }
+
+  /* ===== FILTER BAR ===== */
+  .filter-bar{
+    display:flex; gap:12px; padding:24px 40px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    flex-wrap:wrap; align-items:center;
+    background:rgba(22,18,16,0.6);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    position:sticky; top:68px; z-index:40;
+  }
+  .filter-bar .label{font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--gray); margin-right:8px;}
+  .chip{
+    padding:10px 20px; border:1px solid var(--line-light); background:transparent;
+    font-family:'Space Mono', monospace; font-weight:700; font-size:11px;
+    text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;
+    transition:all .25s; color:var(--ink-dim); border-radius:4px;
+  }
+  .chip.active{ background:var(--flame); color:var(--ink); border-color:var(--flame); box-shadow:0 0 16px var(--flame-glow);}
+  .chip:hover:not(.active){ border-color:var(--flame); color:var(--flame); background:rgba(232,69,26,0.08);}
+
+  /* ===== MENU GRID ===== */
+  main{ padding:48px 40px 100px; }
+  .section-title{
+    display:flex; align-items:baseline; gap:16px; margin-bottom:32px;
+  }
+  .section-title h2{ font-size:28px; letter-spacing:0.02em;}
+  .section-title .rule{ flex:1; border-bottom:1px dashed var(--line-light); }
+  .section-title .count{font-size:13px; color:var(--gray); font-family:'Space Mono';}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+    gap:28px;
+    margin-bottom:64px;
+  }
+
+  .foody{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    position:relative;
+    transition:all .35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .foody:hover{
+    border-color:var(--line-light);
+    box-shadow:var(--shadow-hover);
+    transform:translateY(-4px);
+  }
+  .foody-img-wrap{
+    position:relative; height:200px; overflow:hidden;
+  }
+  .foody-img{
+    width:100%; height:100%; object-fit:cover;
+    transition:transform .5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .foody:hover .foody-img{transform:scale(1.08);}
+  .foody-img-overlay{
+    position:absolute; inset:0;
+    background:linear-gradient(to top, var(--bg-card) 0%, transparent 50%);
+    pointer-events:none;
+  }
+  .foody-img-badge{
+    position:absolute; top:12px; left:12px;
+    padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.08em; border-radius:4px; backdrop-filter:blur(8px);
+  }
+  .badge-instant{ background:rgba(232,69,26,0.9); color:white; }
+  .badge-classic{ background:rgba(26,26,26,0.85); color:var(--ink); border:1px solid var(--line-light); }
+  .foody-img-fav{
+    position:absolute; top:12px; right:12px;
+    width:36px; height:36px; border-radius:50%;
+    background:rgba(22,18,16,0.8); border:1px solid var(--line-light);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:all .2s; backdrop-filter:blur(4px);
+    font-size:16px; color:var(--gray);
+  }
+  .foody-img-fav:hover{background:var(--flame); border-color:var(--flame); color:white; transform:scale(1.1);}
+  .foody-img-fav.liked{background:var(--flame); border-color:var(--flame); color:white;}
+
+  .foody-body{
+    padding:20px;
+    display:flex; flex-direction:column; gap:10px;
+    flex:1;
+  }
+  .foody-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--gray);
+  }
+  .foody-top .rest-name{color:var(--gold); font-weight:700;}
+  .item-name{ font-family:'Archivo Black',sans-serif; font-size:18px; text-transform:none; line-height:1.2; color:var(--ink);}
+  .item-desc{ font-size:12px; color:var(--ink-dim); line-height:1.6; }
+
+  .stock-row{ display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; }
+  .stock-dot{ width:8px; height:8px; border-radius:50%; }
+  .stock-ok{ color:var(--fresh); }
+  .stock-ok .stock-dot{ background:var(--fresh); box-shadow:0 0 6px var(--fresh-glow);}
+  .stock-low{ color:var(--mustard); }
+  .stock-low .stock-dot{ background:var(--mustard); box-shadow:0 0 6px rgba(242,169,0,0.3);}
+  .stock-out{ color:var(--flame); }
+  .stock-out .stock-dot{ background:var(--flame); box-shadow:0 0 6px var(--flame-glow);}
+
+  .foody-bottom{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:auto; padding-top:16px; border-top:1px solid var(--line);
+  }
+  .price{ font-family:'Archivo Black', sans-serif; font-size:22px; color:var(--ink);}
+  .price .currency{font-size:14px; color:var(--gray); vertical-align:top; margin-right:2px;}
+  .add-btn{
+    background:var(--flame); color:var(--ink); border:none;
+    padding:10px 18px; font-family:'Space Mono',monospace; font-weight:700;
+    font-size:12px; text-transform:uppercase; cursor:pointer; letter-spacing:0.06em;
+    border-radius:6px; transition:all .2s;
+  }
+  .add-btn:hover{ background:#ff5a2e; box-shadow:0 4px 16px var(--flame-glow); transform:translateY(-1px);}
+  .add-btn:disabled{ background:#2a2520; color:#5a5348; cursor:not-allowed; box-shadow:none; transform:none;}
+
+  .qty-stepper{ display:flex; align-items:center; gap:12px; }
+  .qty-stepper button{
+    width:32px; height:32px; border:1px solid var(--line-light); background:var(--bg-deep);
+    font-family:'Space Mono',monospace; font-weight:700; cursor:pointer; font-size:16px;
+    color:var(--ink); border-radius:6px; transition:all .2s;
+  }
+  .qty-stepper button:hover{border-color:var(--flame); color:var(--flame); background:rgba(232,69,26,0.1);}
+  .qty-stepper span{font-weight:700; font-size:15px; min-width:24px; text-align:center;}
+
+  /* ===== FEATURED SECTION ===== */
+  .featured-section{
+    margin-bottom:64px;
+    border:1px solid rgba(255,255,255,0.08); border-radius:16px;
+    overflow:hidden; background:rgba(22,18,16,0.55);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    position:relative;
+  }
+  .featured-section::before{
+    content:""; position:absolute; top:-1px; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, var(--flame), var(--mustard), var(--flame));
+    background-size:200% 100%; animation:shimmer 3s linear infinite;
+  }
+  @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+  .featured-header{
+    padding:24px 32px;
+    display:flex; justify-content:space-between; align-items:center;
+    border-bottom:1px solid var(--line);
+  }
+  .featured-header h3{font-size:20px;}
+  .featured-header .tag{
+    font-size:10px; text-transform:uppercase; letter-spacing:0.15em;
+    color:var(--flame); background:rgba(232,69,26,0.1);
+    padding:6px 14px; border-radius:4px;
+  }
+  .featured-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:0;
+  }
+  .featured-grid .foody{border:none; border-radius:0; background:transparent;}
+  .featured-grid .foody:not(:last-child){border-right:1px solid var(--line);}
+  .featured-grid .foody-img-wrap{height:180px;}
+
+  /* ===== CART DRAWER ===== */
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.5);
+    opacity:0; pointer-events:none; transition:opacity .3s; z-index:90;
+    backdrop-filter:blur(8px);
+  }
+  .overlay.open{ opacity:1; pointer-events:auto; }
+  .drawer{
+    position:fixed; top:0; right:0; bottom:0; width:min(460px, 92vw);
+    background:rgba(22,18,16,0.85); border-left:1px solid rgba(255,255,255,0.08);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    transform:translateX(100%); transition:transform .35s cubic-bezier(0.4,0,0.2,1); z-index:100;
+    display:flex; flex-direction:column;
+    box-shadow:var(--shadow-hover);
+  }
+  .drawer.open{ transform:translateX(0); }
+  .drawer-head{
+    padding:24px 28px; border-bottom:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .drawer-head h3{ font-size:22px; }
+  .close-btn{ background:none; border:none; font-size:24px; cursor:pointer; font-family:'Space Mono'; color:var(--ink-dim); transition:color .2s;}
+  .close-btn:hover{color:var(--flame);}
+  .drawer-body{ flex:1; overflow-y:auto; padding:20px 28px; }
+  .cart-line{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 0; border-bottom:1px dashed var(--line); font-size:13px; gap:12px;
+  }
+  .cart-line .name{ font-weight:700; flex:1; color:var(--ink);}
+  .cart-line .qty{color:var(--gray); font-size:11px;}
+  .cart-line .price{font-weight:700; color:var(--flame);}
+  .cart-line .remove{
+    background:none; border:none; color:var(--gray); cursor:pointer; font-size:16px;
+    transition:color .2s; padding:4px;
+  }
+  .cart-line .remove:hover{color:var(--flame);}
+  .drawer-foot{ padding:24px 28px; border-top:1px solid var(--line); }
+  .total-row{ display:flex; justify-content:space-between; font-size:18px; font-weight:700; margin-bottom:16px; color:var(--ink);}
+  .checkout-btn{
+    width:100%; background:var(--flame); color:var(--ink); border:none;
+    padding:16px; font-family:'Archivo Black',sans-serif; font-size:16px;
+    text-transform:uppercase; cursor:pointer; letter-spacing:0.04em;
+    border-radius:8px; transition:all .2s;
+  }
+  .checkout-btn:hover{ background:#ff5a2e; box-shadow:0 4px 24px var(--flame-glow); transform:translateY(-1px);}
+  .empty-cart{ color:var(--gray); font-size:13px; text-align:center; margin-top:60px; line-height:1.8;}
+  .eta-note{ font-size:11px; color:var(--gray); margin-top:12px; line-height:1.6; text-align:center;}
+  .eta-note span{color:var(--fresh); font-weight:700;}
+
+  /* ===== ORDER TRACKING MODAL ===== */
+  .track-modal{
+    position:fixed; inset:0; background:rgba(0,0,0,0.5);
+    display:none; align-items:center; justify-content:center; z-index:200; padding:20px;
+    backdrop-filter:blur(10px);
+  }
+  .track-modal.open{ display:flex; }
+  .track-card{
+    background:rgba(22,18,16,0.8); border:1px solid rgba(255,255,255,0.08); border-radius:16px;
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    width:min(480px, 100%); padding:40px;
+    box-shadow:var(--shadow-hover);
+    position:relative; overflow:hidden;
+  }
+  .track-card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--flame), var(--mustard), var(--fresh));
+  }
+  .track-card h3{ font-size:26px; margin-bottom:8px; }
+  .track-id{ font-size:12px; color:var(--gray); margin-bottom:32px; letter-spacing:0.05em;}
+  .timeline{ display:flex; flex-direction:column; gap:0; }
+  .tl-step{ display:flex; gap:16px; position:relative; padding-bottom:32px; }
+  .tl-step:last-child{ padding-bottom:0; }
+  .tl-dot{
+    width:24px; height:24px; border-radius:50%; border:3px solid var(--line-light);
+    background:var(--bg-card); flex-shrink:0; position:relative; z-index:2;
+    transition:all .4s; display:flex; align-items:center; justify-content:center;
+  }
+  .tl-step.done .tl-dot{ background:var(--fresh); border-color:var(--fresh); box-shadow:0 0 12px var(--fresh-glow);}
+  .tl-step.active .tl-dot{ background:var(--flame); border-color:var(--flame); animation:pulse 1.2s infinite; box-shadow:0 0 16px var(--flame-glow);}
+  .tl-line{
+    position:absolute; left:11px; top:24px; bottom:0; width:2px; background:var(--line);
+  }
+  .tl-step.done .tl-line{ background:var(--fresh);}
+  .tl-label{ font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink);}
+  .tl-time{ font-size:11px; color:var(--gray); margin-top:3px; }
+  .track-close{
+    margin-top:32px; width:100%; padding:14px; background:var(--line); color:var(--ink);
+    border:none; font-family:'Space Mono'; font-weight:700; text-transform:uppercase; cursor:pointer;
+    border-radius:8px; transition:all .2s; letter-spacing:0.05em;
+  }
+  .track-close:hover{background:var(--flame);}
+
+  /* ===== FOOTER ===== */
+  footer{
+    padding:48px 40px; border-top:1px solid rgba(255,255,255,0.06); text-align:center;
+    font-size:11px; color:var(--gray); text-transform:uppercase; letter-spacing:0.1em;
+    background:rgba(22,18,16,0.5);
+    backdrop-filter:blur(12px);
+  }
+  footer .footer-links{
+    display:flex; justify-content:center; gap:32px; margin-bottom:20px; flex-wrap:wrap;
+  }
+  footer .footer-links a{transition:color .2s;}
+  footer .footer-links a:hover{color:var(--flame);}
+
+  /* ===== TOAST NOTIFICATION ===== */
+  .toast{
+    position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(100px);
+    background:rgba(22,18,16,0.8); border:1px solid rgba(255,255,255,0.1); color:var(--ink);
+    backdrop-filter:blur(16px);
+    padding:14px 28px; border-radius:8px; font-size:13px; font-weight:700;
+    box-shadow:var(--shadow-hover); z-index:300; opacity:0; transition:all .4s cubic-bezier(0.4,0,0.2,1);
+    display:flex; align-items:center; gap:10px;
+  }
+  .toast.show{ transform:translateX(-50%) translateY(0); opacity:1;}
+  .toast-icon{color:var(--fresh); font-size:18px;}
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInUp{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .foody{ animation:fadeInUp .5s ease both; }
+
+  @media (max-width:900px){
+    .hero{ padding:64px 24px 48px; }
+    header{ padding:16px 24px; }
+    .filter-bar, main{ padding-left:24px; padding-right:24px; }
+    .featured-grid .foody:not(:last-child){border-right:none; border-bottom:1px solid var(--line);}
+  }
+  @media (max-width:600px){
+    .grid{grid-template-columns:1fr;}
+    .featured-grid{grid-template-columns:1fr;}
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<header id="mainHeader">
+  <div class="logo"><span class="dot"></span> FOODY</div>
+  <div class="nav-right">
+    <span class="nav-link">Menu</span>
+    <span class="nav-link">Restaurants</span>
+    <span class="nav-link">Rewards</span>
+    <button class="cart-btn" id="cartToggle">CART <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-eyebrow"><span class="dot" style="width:6px;height:6px;background:var(--flame);border-radius:50%;display:inline-block;"></span> LIVE STOCK · REAL ETAS · PREMIUM DELIVERY</div>
+  <h1>FROM FIRE TO<br>YOUR DOOR IN <span class="flame-word">10.</span></h1>
+  <p class="hero-sub">No promises we can't keep. Instant items are pre-stocked at kitchens near you — the counter you see is the counter that's actually there. Everything else is cooked fresh, ETA calculated honestly.</p>
+  <div class="hero-stamp">RUSH<br>HOUR</div>
+  <div class="hero-stats">
+    <div class="hero-stat"><h4>12</h4><p>Kitchens Nearby</p></div>
+    <div class="hero-stat"><h4>4.9</h4><p>Avg Rating</p></div>
+    <div class="hero-stat"><h4>&lt;10</h4><p>Min Delivery</p></div>
+  </div>
+</section>
+
+<div class="filter-bar">
+  <span class="label">Filter</span>
+  <button class="chip active" data-filter="all">All Items</button>
+  <button class="chip" data-filter="instant">⚡ 10-Min Instant</button>
+  <button class="chip" data-filter="classic">🔥 Freshly Cooked</button>
+  <button class="chip" data-filter="bestseller">⭐ Bestsellers</button>
+  <button class="chip" data-filter="new">🆕 New Arrivals</button>
+</div>
+
+<main>
+  <!-- Featured Section -->
+  <div class="featured-section">
+    <div class="featured-header">
+      <h3>Chef's Picks</h3>
+      <span class="tag">Limited Time</span>
+    </div>
+    <div class="featured-grid" id="featuredGrid"></div>
+  </div>
+
+  <div class="section-title">
+    <h2>Full Menu</h2>
+    <span class="count" id="menuCount">0 items</span>
+    <div class="rule"></div>
+  </div>
+  <div class="grid" id="menuGrid"></div>
+</main>
+
+<footer>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Careers</a>
+    <a href="#">Partners</a>
+    <a href="#">Support</a>
+    <a href="#">Privacy</a>
+  </div>
+  <div>FOODY — Premium Food Delivery · Distance-based ETA & live inventory simulation</div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Your Foody</h3>
+    <button class="close-btn" id="closeDrawer">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot">
+    <div class="total-row"><span>Total</span><span id="cartTotal">₹0</span></div>
+    <button class="checkout-btn" id="checkoutBtn">Place Order</button>
+    <div class="eta-note" id="etaNote"></div>
+  </div>
+</div>
+
+<!-- TRACKING MODAL -->
+<div class="track-modal" id="trackModal">
+  <div class="track-card">
+    <h3>Order Placed 🔥</h3>
+    <div class="track-id" id="trackId">Foody #0000</div>
+    <div class="timeline" id="timeline"></div>
+    <button class="track-close" id="trackClose">Close</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Added to cart</span></div>
+
+<script>
+// ===================== MOCK DATA =====================
+const USER_LOC = { lat: 12.9716, lng: 77.5946 };
+
+const restaurants = [
+  { id: 'r1', name: 'Blaze Kitchen', lat: 12.9740, lng: 77.5960, dark: true, rating: 4.8 },
+  { id: 'r2', name: "Grandma's Table", lat: 12.9900, lng: 77.6100, dark: false, rating: 4.9 },
+  { id: 'r3', name: 'Wok Express', lat: 12.9730, lng: 77.5920, dark: true, rating: 4.7 },
+  { id: 'r4', name: 'Tandoori Flame', lat: 12.9680, lng: 77.6000, dark: true, rating: 4.6 },
+  { id: 'r5', name: 'Burger & Co.', lat: 12.9760, lng: 77.5880, dark: false, rating: 4.5 },
+  { id: 'r6', name: 'Sweet Spot', lat: 12.9820, lng: 77.6050, dark: false, rating: 4.8 },
+];
+
+let menuItems = [
+  // INSTANT ITEMS
+  { id:1, restId:'r1', name:'Loaded Cheese Fries', desc:'Crispy golden fries smothered in melted cheddar, jalapeños & secret sauce', price:129, instant:true, prep:2, stock:4, img:'https://media.istockphoto.com/id/520410807/photo/cheese-fries.jpg?s=612x612&w=0', bestseller:true, category:'snacks', calories:420 },
+  { id:2, restId:'r1', name:'Classic Cold Brew', desc:'Slow-steeped for 20hrs, notes of dark chocolate & caramel', price:99, instant:true, prep:1, stock:9, img:'https://images.unsplash.com/photo-1517701604599-bb29b5dd7359?w=400', bestseller:false, category:'beverages', calories:15 },
+  { id:3, restId:'r3', name:'Veg Spring Rolls', desc:'Crispy golden rolls stuffed with julienned veggies & glass noodles', price:149, instant:true, prep:2, stock:0, img:'https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/bf06fd52891216af25fa46ce981f2c064a05da84.jpg', bestseller:false, category:'snacks', calories:280 },
+  { id:7, restId:'r1', name:'Grab-Go Sandwich', desc:'Sourdough, smoked turkey, aged cheddar, arugula & dijon', price:119, instant:true, prep:1, stock:2, img:'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400', bestseller:false, category:'mains', calories:380 },
+  { id:8, restId:'r3', name:'Mango Lassi', desc:'Alphonso mango, cardamom, saffron & thick yogurt', price:79, instant:true, prep:1, stock:6, img:'https://images.unsplash.com/photo-1577805947697-89e18249d767?w=400', bestseller:true, category:'beverages', calories:180 },
+  // CLASSIC ITEMS
+  { id:4, restId:'r2', name:'Butter Chicken', desc:'Tandoori chicken in velvety tomato-butter gravy, simmered 6hrs', price:289, instant:false, prep:25, stock:null, img:'https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/d2c9384ae510c6a996a752f332cdee6bf8517590.jpg', bestseller:true, category:'mains', calories:520 },
+  { id:5, restId:'r2', name:'Paneer Tikka Masala', desc:'Charred cottage cheese in smoky makhani sauce, fenugreek finish', price:259, instant:false, prep:22, stock:null, img:'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400', bestseller:false, category:'mains', calories:460 },
+  { id:6, restId:'r3', name:'Hakka Noodles', desc:'Wok-tossed with soy, sesame, spring onion & szechuan pepper', price:199, instant:false, prep:18, stock:null, img:'https://images.unsplash.com/photo-1552611052-33e04de081de?w=400', bestseller:true, category:'mains', calories:410 },
+  // NEW ITEMS
+  { id:9, restId:'r4', name:'Tandoori Chicken Wings', desc:'24hr marinated, clay-oven charred, mint-coriander chutney', price:219, instant:false, prep:20, stock:null, img:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=400', bestseller:true, category:'snacks', calories:350, new:true },
+  { id:10, restId:'r4', name:'Dal Makhani', desc:'Black lentils slow-cooked 12hrs with cream, butter & kasoori methi', price:199, instant:false, prep:28, stock:null, img:'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400', bestseller:false, category:'mains', calories:380, new:true },
+  { id:11, restId:'r5', name:'Smash Burger', desc:'Double patty, caramelized onions, american cheese, brioche bun', price:249, instant:false, prep:15, stock:null, img:'https://kimi-web-img.moonshot.cn/img/media.istockphoto.com/78ccbf48cad7aa1d65a0506451c634d6c54ebfef.jpg', bestseller:true, category:'mains', calories:680 },
+  { id:12, restId:'r5', name:'Truffle Fries', desc:'Hand-cut, parmesan dusted, white truffle oil, rosemary', price:179, instant:true, prep:3, stock:5, img:'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=400', bestseller:false, category:'snacks', calories:340 },
+  { id:13, restId:'r5', name:'BBQ Bacon Burger', desc:'Angus beef, crispy bacon, bourbon BBQ, onion rings, brioche', price:299, instant:false, prep:18, stock:null, img:'https://kimi-web-img.moonshot.cn/img/media.istockphoto.com/16a2cc2826dab34bfe818f7b2b68ea8ae647ba53.jpg', bestseller:false, category:'mains', calories:720, new:true },
+  { id:14, restId:'r6', name:'Chocolate Lava Cake', desc:'70% dark chocolate, molten center, vanilla bean ice cream', price:189, instant:true, prep:2, stock:3, img:'https://kimi-web-img.moonshot.cn/img/celebrate-creativity.com/9170ab34ba4c4b152ded0e66acfcbeb662ed84eb.jpg', bestseller:true, category:'desserts', calories:420 },
+  { id:15, restId:'r6', name:'Tiramisu Jar', desc:'Espresso-soaked ladyfingers, mascarpone, cocoa dust', price:159, instant:true, prep:1, stock:7, img:'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400', bestseller:false, category:'desserts', calories:310 },
+  { id:16, restId:'r3', name:'Dim Sum Platter', desc:'Steamed har gow, siu mai, char siu bao — 8 pieces', price:229, instant:false, prep:20, stock:null, img:'https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/bf06fd52891216af25fa46ce981f2c064a05da84.jpg', bestseller:false, category:'snacks', calories:290, new:true },
+  { id:17, restId:'r1', name:'Avocado Toast', desc:'Sourdough, smashed avocado, poached egg, chili flakes, microgreens', price:169, instant:true, prep:2, stock:4, img:'https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=400', bestseller:false, category:'mains', calories:320 },
+  { id:18, restId:'r2', name:'Biryani Bowl', desc:'Basmati rice, saffron, slow-braised lamb, raita & salan', price:349, instant:false, prep:30, stock:null, img:'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400', bestseller:true, category:'mains', calories:580 },
+  { id:19, restId:'r4', name:'Garlic Naan (2pc)', desc:'Tandoor-baked, garlic butter, fresh coriander', price:89, instant:true, prep:3, stock:12, img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400', bestseller:false, category:'sides', calories:220 },
+  { id:20, restId:'r5', name:'Loaded Nachos', desc:'Tortilla chips, queso, jalapeños, pico de gallo, sour cream', price:179, instant:true, prep:3, stock:6, img:'https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?w=400', bestseller:false, category:'snacks', calories:450 },
+  { id:21, restId:'r6', name:'Berry Smoothie Bowl', desc:'Açaí, mixed berries, granola, coconut flakes, chia', price:199, instant:true, prep:2, stock:5, img:'https://images.unsplash.com/photo-1490474504059-bf6fa950ec01?w=400', bestseller:false, category:'desserts', calories:240 },
+  { id:22, restId:'r3', name:'Kung Pao Chicken', desc:'Wok-fried chicken, peanuts, dried chili, sichuan peppercorn', price:249, instant:false, prep:20, stock:null, img:'https://images.unsplash.com/photo-1525755662778-989d0524087e?w=400', bestseller:false, category:'mains', calories:430 },
+  { id:23, restId:'r1', name:'Matcha Latte', desc:'Ceremonial grade matcha, oat milk, raw honey', price:139, instant:true, prep:2, stock:8, img:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=400', bestseller:false, category:'beverages', calories:120 },
+  { id:24, restId:'r2', name:'Gulab Jamun (3pc)', desc:'Milk-solid dumplings, cardamom sugar syrup, pistachio', price:99, instant:true, prep:1, stock:10, img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400', bestseller:true, category:'desserts', calories:280 },
+];
+
+let cart = {};
+let favorites = new Set();
+let orderCounter = 1042;
+let activeFilter = 'all';
+
+// ===================== HELPERS =====================
+function haversine(lat1, lng1, lat2, lng2){
+  const R = 6371;
+  const dLat = (lat2-lat1) * Math.PI/180;
+  const dLng = (lng2-lng1) * Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function restaurantOf(item){ return restaurants.find(r => r.id === item.restId); }
+function distanceOf(item){ const r = restaurantOf(item); return haversine(USER_LOC.lat, USER_LOC.lng, r.lat, r.lng); }
+function etaOf(item){
+  const dist = distanceOf(item);
+  const travelMin = (dist / 25) * 60;
+  return Math.max(item.prep + travelMin + 2, item.prep + 1);
+}
+function stockClass(item){
+  if(item.stock === null) return null;
+  if(item.stock === 0) return 'stock-out';
+  if(item.stock <= 3) return 'stock-low';
+  return 'stock-ok';
+}
+function stockLabel(item){
+  if(item.stock === null) return null;
+  if(item.stock === 0) return 'Out of stock';
+  if(item.stock <= 3) return `Only ${item.stock} left!`;
+  return `${item.stock} in stock`;
+}
+function fmt(n){ return '₹' + n; }
+function showToast(msg){
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ===================== RENDER MENU =====================
+function renderMenu(){
+  const grid = document.getElementById('menuGrid');
+  grid.innerHTML = '';
+  const filtered = menuItems.filter(i => {
+    if(activeFilter === 'instant') return i.instant;
+    if(activeFilter === 'classic') return !i.instant;
+    if(activeFilter === 'bestseller') return i.bestseller;
+    if(activeFilter === 'new') return i.new;
+    return true;
+  });
+
+  document.getElementById('menuCount').textContent = filtered.length + ' items';
+
+  filtered.forEach((item, idx) => {
+    const rest = restaurantOf(item);
+    const sClass = stockClass(item);
+    const sLabel = stockLabel(item);
+    const isOut = item.instant && item.stock === 0;
+    const qty = cart[item.id] || 0;
+    const isFav = favorites.has(item.id);
+
+    const card = document.createElement('div');
+    card.className = 'foody';
+    card.style.animationDelay = (idx * 0.05) + 's';
+    card.innerHTML = `
+      <div class="foody-img-wrap">
+        <img class="foody-img" src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400'">
+        <div class="foody-img-overlay"></div>
+        <span class="foody-img-badge ${item.instant ? 'badge-instant' : 'badge-classic'}">
+          ${item.instant ? '⚡ ' + Math.ceil(etaOf(item)) + ' MIN' : '🔥 ' + Math.ceil(etaOf(item)) + ' MIN'}
+        </span>
+        <button class="foody-img-fav ${isFav ? 'liked' : ''}" data-id="${item.id}">${isFav ? '♥' : '♡'}</button>
+        ${item.new ? '<span class="foody-img-badge" style="top:48px;background:rgba(201,168,76,0.9);color:var(--bg-deep);">NEW</span>' : ''}
+        ${item.bestseller ? '<span class="foody-img-badge" style="top:48px;left:auto;right:12px;background:rgba(242,169,0,0.9);color:var(--bg-deep);">★ BESTSELLER</span>' : ''}
+      </div>
+      <div class="foody-body">
+        <div class="foody-top">
+          <span class="rest-name">${rest.name}</span>
+          <span style="color:var(--gray)">★ ${rest.rating}</span>
+        </div>
+        <div class="item-name">${item.name}</div>
+        <div class="item-desc">${item.desc}</div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:11px;color:var(--gray);">
+          <span>🔥 ${item.calories} kcal</span>
+          <span>•</span>
+          <span style="text-transform:uppercase;letter-spacing:0.05em;">${item.category}</span>
+        </div>
+        ${sLabel ? `<div class="stock-row ${sClass}"><span class="stock-dot"></span>${sLabel}</div>` : `<div class="stock-row" style="color:var(--gray)"><span class="stock-dot" style="background:var(--gray)"></span>Made fresh, no limit</div>`}
+        <div class="foody-bottom">
+          <span class="price"><span class="currency">₹</span>${item.price}</span>
+          <div class="qty-controls" data-id="${item.id}"></div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+
+    // Favorite toggle
+    card.querySelector('.foody-img-fav').onclick = (e) => {
+      e.stopPropagation();
+      if(favorites.has(item.id)) favorites.delete(item.id);
+      else favorites.add(item.id);
+      renderMenu();
+      renderFeatured();
+    };
+
+    const ctrl = card.querySelector('.qty-controls');
+    if(isOut){
+      ctrl.innerHTML = `<button class="add-btn" disabled>Sold Out</button>`;
+    } else if(qty === 0){
+      const btn = document.createElement('button');
+      btn.className = 'add-btn';
+      btn.textContent = 'Add';
+      btn.onclick = () => { addToCart(item.id); showToast(`${item.name} added to cart`); };
+      ctrl.appendChild(btn);
+    } else {
+      ctrl.innerHTML = `
+        <div class="qty-stepper">
+          <button class="minus">−</button>
+          <span>${qty}</span>
+          <button class="plus">+</button>
+        </div>`;
+      ctrl.querySelector('.minus').onclick = () => removeFromCart(item.id);
+      ctrl.querySelector('.plus').onclick = () => addToCart(item.id);
+    }
+  });
+}
+
+function renderFeatured(){
+  const grid = document.getElementById('featuredGrid');
+  grid.innerHTML = '';
+  const featured = menuItems.filter(i => i.bestseller).slice(0, 3);
+  featured.forEach((item, idx) => {
+    const rest = restaurantOf(item);
+    const sClass = stockClass(item);
+    const sLabel = stockLabel(item);
+    const isOut = item.instant && item.stock === 0;
+    const qty = cart[item.id] || 0;
+    const isFav = favorites.has(item.id);
+
+    const card = document.createElement('div');
+    card.className = 'foody';
+    card.style.animationDelay = (idx * 0.05) + 's';
+    card.innerHTML = `
+      <div class="foody-img-wrap">
+        <img class="foody-img" src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400'">
+        <div class="foody-img-overlay"></div>
+        <span class="foody-img-badge ${item.instant ? 'badge-instant' : 'badge-classic'}">
+          ${item.instant ? '⚡ ' + Math.ceil(etaOf(item)) + ' MIN' : '🔥 ' + Math.ceil(etaOf(item)) + ' MIN'}
+        </span>
+        <button class="foody-img-fav ${isFav ? 'liked' : ''}" data-id="${item.id}">${isFav ? '♥' : '♡'}</button>
+      </div>
+      <div class="foody-body">
+        <div class="foody-top">
+          <span class="rest-name">${rest.name}</span>
+          <span style="color:var(--gray)">★ ${rest.rating}</span>
+        </div>
+        <div class="item-name">${item.name}</div>
+        <div class="item-desc">${item.desc}</div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:11px;color:var(--gray);">
+          <span>🔥 ${item.calories} kcal</span>
+        </div>
+        ${sLabel ? `<div class="stock-row ${sClass}"><span class="stock-dot"></span>${sLabel}</div>` : `<div class="stock-row" style="color:var(--gray)"><span class="stock-dot" style="background:var(--gray)"></span>Made fresh, no limit</div>`}
+        <div class="foody-bottom">
+          <span class="price"><span class="currency">₹</span>${item.price}</span>
+          <div class="qty-controls" data-id="${item.id}"></div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+
+    card.querySelector('.foody-img-fav').onclick = (e) => {
+      e.stopPropagation();
+      if(favorites.has(item.id)) favorites.delete(item.id);
+      else favorites.add(item.id);
+      renderMenu();
+      renderFeatured();
+    };
+
+    const ctrl = card.querySelector('.qty-controls');
+    if(isOut){
+      ctrl.innerHTML = `<button class="add-btn" disabled>Sold Out</button>`;
+    } else if(qty === 0){
+      const btn = document.createElement('button');
+      btn.className = 'add-btn';
+      btn.textContent = 'Add';
+      btn.onclick = () => { addToCart(item.id); showToast(`${item.name} added to cart`); };
+      ctrl.appendChild(btn);
+    } else {
+      ctrl.innerHTML = `
+        <div class="qty-stepper">
+          <button class="minus">−</button>
+          <span>${qty}</span>
+          <button class="plus">+</button>
+        </div>`;
+      ctrl.querySelector('.minus').onclick = () => removeFromCart(item.id);
+      ctrl.querySelector('.plus').onclick = () => addToCart(item.id);
+    }
+  });
+}
+
+function addToCart(id){
+  const item = menuItems.find(i => i.id === id);
+  const current = cart[id] || 0;
+  if(item.stock !== null && current >= item.stock) return;
+  cart[id] = current + 1;
+  renderMenu();
+  renderFeatured();
+  renderCart();
+}
+function removeFromCart(id){
+  if(!cart[id]) return;
+  cart[id] -= 1;
+  if(cart[id] <= 0) delete cart[id];
+  renderMenu();
+  renderFeatured();
+  renderCart();
+}
+
+// ===================== CART DRAWER =====================
+function renderCart(){
+  const body = document.getElementById('cartBody');
+  const totalEl = document.getElementById('cartTotal');
+  const countEl = document.getElementById('cartCount');
+  const etaNote = document.getElementById('etaNote');
+  const ids = Object.keys(cart);
+
+  countEl.textContent = ids.reduce((s,id) => s + cart[id], 0);
+
+  if(ids.length === 0){
+    body.innerHTML = `<div class="empty-cart">Your foody is empty.<br>Add something fast — or something worth the wait.</div>`;
+    totalEl.textContent = fmt(0);
+    etaNote.textContent = '';
+    return;
+  }
+
+  let total = 0;
+  let maxEta = 0;
+  body.innerHTML = '';
+  ids.forEach(id => {
+    const item = menuItems.find(i => i.id == id);
+    const qty = cart[id];
+    total += item.price * qty;
+    maxEta = Math.max(maxEta, etaOf(item));
+    const line = document.createElement('div');
+    line.className = 'cart-line';
+    line.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;flex:1;">
+        <img src="${item.img}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;" onerror="this.style.display='none'">
+        <div>
+          <div class="name">${item.name}</div>
+          <div class="qty">${item.instant ? '⚡ Instant' : '🔥 Fresh'} · ${item.calories} kcal</div>
+        </div>
+      </div>
+      <span class="price">${fmt(item.price * qty)}</span>
+      <div class="qty-stepper" style="gap:8px;">
+        <button class="minus" style="width:26px;height:26px;">−</button>
+        <span>${qty}</span>
+        <button class="plus" style="width:26px;height:26px;">+</button>
+      </div>
+      <button class="remove" data-id="${item.id}">✕</button>
+    `;
+    line.querySelector('.minus').onclick = () => removeFromCart(item.id);
+    line.querySelector('.plus').onclick = () => addToCart(item.id);
+    line.querySelector('.remove').onclick = () => {
+      delete cart[item.id];
+      renderMenu(); renderFeatured(); renderCart();
+    };
+    body.appendChild(line);
+  });
+  totalEl.textContent = fmt(total);
+  etaNote.innerHTML = `Estimated arrival: <span>~${Math.ceil(maxEta)} min</span> (based on slowest item + distance)`;
+}
+
+function openDrawer(){ document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeDrawer(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+document.getElementById('cartToggle').onclick = openDrawer;
+document.getElementById('closeDrawer').onclick = closeDrawer;
+document.getElementById('overlay').onclick = closeDrawer;
+
+// ===================== FILTERS =====================
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter = chip.dataset.filter;
+    renderMenu();
+  };
+});
+
+// ===================== CHECKOUT + ORDER TRACKING =====================
+document.getElementById('checkoutBtn').onclick = () => {
+  const ids = Object.keys(cart);
+  if(ids.length === 0) return;
+
+  for(const id of ids){
+    const item = menuItems.find(i => i.id == id);
+    if(item.stock !== null){
+      item.stock = Math.max(0, item.stock - cart[id]);
+    }
+  }
+
+  const maxEta = Math.ceil(Math.max(...ids.map(id => etaOf(menuItems.find(i => i.id == id)))));
+  orderCounter++;
+  cart = {};
+  renderMenu();
+  renderFeatured();
+  renderCart();
+  closeDrawer();
+  showTracking(orderCounter, maxEta);
+};
+
+function showTracking(orderId, etaMin){
+  document.getElementById('trackId').textContent = `Foody #${orderId} · ETA ~${etaMin} min`;
+  const steps = [
+    { label: 'Order Placed', delay: 0 },
+    { label: 'Preparing', delay: Math.max(1, Math.round(etaMin * 0.2)) },
+    { label: 'Out for Delivery', delay: Math.max(2, Math.round(etaMin * 0.5)) },
+    { label: 'Delivered', delay: etaMin },
+  ];
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  steps.forEach((s, idx) => {
+    const el = document.createElement('div');
+    el.className = 'tl-step' + (idx === 0 ? ' done active' : '');
+    el.innerHTML = `
+      ${idx < steps.length - 1 ? '<div class="tl-line"></div>' : ''}
+      <div class="tl-dot"></div>
+      <div>
+        <div class="tl-label">${s.label}</div>
+        <div class="tl-time">${idx === 0 ? 'Just now' : 'Est. +' + s.delay + ' min'}</div>
+      </div>
+    `;
+    tl.appendChild(el);
+  });
+  document.getElementById('trackModal').classList.add('open');
+
+  let stepIdx = 0;
+  const stepEls = tl.querySelectorAll('.tl-step');
+  const interval = setInterval(() => {
+    stepIdx++;
+    if(stepIdx >= steps.length){ clearInterval(interval); return; }
+    stepEls[stepIdx].classList.add('done', 'active');
+    stepEls[stepIdx - 1].classList.remove('active');
+  }, 2200);
+}
+
+document.getElementById('trackClose').onclick = () => {
+  document.getElementById('trackModal').classList.remove('open');
+};
+
+// ===================== HEADER SCROLL EFFECT =====================
+window.addEventListener('scroll', () => {
+  const header = document.getElementById('mainHeader');
+  if(window.scrollY > 20) header.classList.add('scrolled');
+  else header.classList.remove('scrolled');
+});
+
+// ===================== INIT =====================
+renderMenu();
+renderFeatured();
+renderCart();
+</script>
+</body>
+</html>
