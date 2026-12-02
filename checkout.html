@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOODY — Checkout & Real Payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header id="mainHeader"></header>
+
+<main style="padding:40px 20px 100px;">
+  <div class="checkout-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:24px;">
+      <h2>🛒 Order Checkout & Payment</h2>
+      <a href="index.html" class="add-btn" style="background:transparent; border:1px solid var(--line-light); text-decoration:none;">← Add More Items</a>
+    </div>
+
+    <!-- CART ITEMS BREAKDOWN LIST -->
+    <div id="checkoutCartItems"></div>
+
+    <!-- PROMO COUPON CODE SECTION -->
+    <div style="margin:24px 0; padding:18px; background:rgba(255,255,255,0.03); border:1px solid var(--line-light); border-radius:14px;">
+      <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--gray); margin-bottom:10px;">Apply Promo Coupon</div>
+      <div style="display:flex; gap:10px;">
+        <input type="text" class="form-input" id="couponCode" placeholder="Enter Code (e.g. FOODY50)" style="flex:1;">
+        <button class="add-btn" id="applyCouponBtn">Apply Coupon</button>
+      </div>
+      <div id="couponMsg" style="font-size:12px; color:var(--fresh); margin-top:8px; font-weight:700;"></div>
+    </div>
+
+    <!-- ORDER SUMMARY TOTALS -->
+    <div style="background:var(--bg-deep); padding:20px; border-radius:14px; margin-bottom:28px;">
+      <div style="display:flex; justify-content:space-between; font-size:14px; color:var(--ink-dim); margin-bottom:8px;">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">₹0</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:14px; color:var(--fresh); margin-bottom:8px;" id="discountRow">
+        <span>Discount Savings</span>
+        <span id="cartDiscount">-₹0</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:22px; font-weight:900; color:var(--ink); padding-top:10px; border-top:1px dashed var(--line);">
+        <span>Total Payable Amount</span>
+        <span id="cartTotal" style="color:var(--flame);">₹0</span>
+      </div>
+    </div>
+
+    <!-- REAL PAYMENT OPTIONS -->
+    <div style="font-size:13px; font-weight:800; text-transform:uppercase; color:var(--gold); letter-spacing:0.06em; margin-bottom:12px;">Select Real Payment Method</div>
+    
+    <div class="payment-section">
+      <label class="pay-option selected">
+        <input type="radio" name="payMethod" value="UPI Instant QR Scanner" checked>
+        <div>
+          <div style="font-size:14px; font-weight:800;">📱 UPI Instant Payment Scanner</div>
+          <div style="font-size:12px; color:var(--gray);">Pay direct to benayaseraya66-1@okhdfcbank</div>
+        </div>
+      </label>
+
+      <!-- DYNAMIC UPI QR SCANNER BOX WITH AUTO-FILLED AMOUNT -->
+      <div class="qr-box" id="upiQrBox">
+        <p>📷 Scan with Google Pay / PhonePe / Paytm</p>
+        <span class="upi-vpa-text">UPI VPA: benayaseraya66-1@okhdfcbank</span>
+        <div style="margin:6px 0 8px; font-size:13px; font-weight:800; color:#2E7D32;">
+          Auto-fills Exact Order Amount: <span id="qrAmountBadge" style="font-size:16px; color:#111; font-weight:900;">₹0</span>
+        </div>
+        <img id="upiQrImg" src="/api/qr?amount=0" alt="Dynamic UPI Payment QR Code" style="margin:8px auto; width:220px; height:220px; border-radius:12px; border:2px solid var(--flame); display:block; object-fit:contain; background:#fff; padding:6px;">
+        <div style="font-size:11px; color:#666; margin-bottom:8px;">⚡ Amount is automatically embedded — scan with GPay camera</div>
+        <div>
+          <a href="#" id="upiDeepLinkBtn" class="upi-link-btn" target="_blank">Pay via GPay / PhonePe / Paytm</a>
+        </div>
+      </div>
+
+      <label class="pay-option">
+        <input type="radio" name="payMethod" value="Credit/Debit Card Gateway">
+        <div>
+          <div style="font-size:14px; font-weight:800;">💳 Credit / Debit Card Gateway</div>
+          <div style="font-size:12px; color:var(--gray);">Visa, Mastercard, RuPay 3D-Secure</div>
+        </div>
+      </label>
+
+      <label class="pay-option">
+        <input type="radio" name="payMethod" value="Net Banking Gateway">
+        <div>
+          <div style="font-size:14px; font-weight:800;">🏦 Net Banking Gateway</div>
+          <div style="font-size:12px; color:var(--gray);">HDFC, SBI, ICICI, Axis Direct</div>
+        </div>
+      </label>
+
+      <label class="pay-option">
+        <input type="radio" name="payMethod" value="Cash on Delivery (COD)">
+        <div>
+          <div style="font-size:14px; font-weight:800;">💵 Cash on Delivery</div>
+          <div style="font-size:12px; color:var(--gray);">Pay cash upon food arrival</div>
+        </div>
+      </label>
+    </div>
+
+    <button class="btn-primary" id="checkoutBtn" style="margin-top:28px; font-size:16px; padding:18px;">CONFIRM & PLACE ORDER NOW</button>
+  </div>
+</main>
+
+<!-- CARD/NETBANKING GATEWAY MODAL -->
+<div class="modal" id="paymentGatewayModal">
+  <div class="gateway-card">
+    <div class="gateway-header">
+      <div>
+        <h4>FOODY Gateway Authorization</h4>
+        <p style="font-size:12px; color:#666;" id="gatewayMethodTitle">Bank Verification</p>
+      </div>
+      <div class="gateway-amount" id="gatewayPayAmount">₹0</div>
+    </div>
+
+    <div id="gatewayInputStep">
+      <div class="form-group">
+        <label style="color:#555;">Card / Account Number</label>
+        <input type="text" class="form-input" style="background:#f9f9f9; color:#111; border:1px solid #ccc;" placeholder="4532 •••• •••• 8892" value="4532 9012 8841 3321">
+      </div>
+      <div style="display:flex; gap:12px;">
+        <div class="form-group" style="flex:1;">
+          <label style="color:#555;">Expiry</label>
+          <input type="text" class="form-input" style="background:#f9f9f9; color:#111; border:1px solid #ccc;" placeholder="MM/YY" value="11/28">
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label style="color:#555;">CVV</label>
+          <input type="password" class="form-input" style="background:#f9f9f9; color:#111; border:1px solid #ccc;" placeholder="•••" value="882">
+        </div>
+      </div>
+      <button class="btn-primary" id="gatewayProceedOtpBtn" style="background:#FF5722; width:100%; border-radius:10px;">Proceed to OTP Verification</button>
+    </div>
+
+    <div id="gatewayOtpStep" style="display:none; text-align:center;">
+      <p style="font-size:13px; color:#444; margin-bottom:14px;">An OTP has been sent to your bank registered mobile number.</p>
+      <input type="text" class="form-input" style="background:#f9f9f9; color:#111; border:1px solid #ccc; text-align:center; font-size:20px; letter-spacing:0.3em; margin-bottom:16px;" value="492018">
+      <button class="btn-primary" id="gatewayVerifyOtpBtn" style="background:#2E7D32; width:100%; border-radius:10px;">Verify OTP & Authorize Payment</button>
+    </div>
+  </div>
+</div>
+
+
+<footer>
+  <p>© 2026 FOODY Delivery Network. Direct Kitchen Tie-Ups & Instant Dispatch.</p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  let menuItems = [];
+  let activeCoupon = null;
+  let pendingCheckoutData = null;
+
+  async function loadCheckoutPage() {
+    try {
+      const res = await fetch(`${API_BASE}/menu`);
+      const data = await res.json();
+      menuItems = Array.isArray(data) ? data : (data.menuItems || []);
+      renderCheckoutCart();
+    } catch (e) { console.error(e); }
+  }
+
+  function renderCheckoutCart() {
+    const container = document.getElementById('checkoutCartItems');
+    if (!container) return;
+
+    const cart = getCart();
+    const itemIds = Object.keys(cart);
+
+    if (itemIds.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding:40px 20px;">
+          <h3>🛒 Your Cart is Empty</h3>
+          <p style="color:var(--ink-dim); margin-top:8px;">Add delicious dishes from our menu to proceed with checkout.</p>
+          <a href="index.html" class="btn-primary" style="display:inline-block; width:auto; padding:12px 28px; margin-top:16px;">Browse Menu</a>
+        </div>
+      `;
+      document.getElementById('cartSubtotal').textContent = fmt(0);
+      document.getElementById('cartDiscount').textContent = `-₹0`;
+      document.getElementById('cartTotal').textContent = fmt(0);
+      const qrBadge = document.getElementById('qrAmountBadge');
+      if (qrBadge) qrBadge.textContent = fmt(0);
+      const qrImg = document.getElementById('upiQrImg');
+      if (qrImg) qrImg.src = `${API_BASE}/qr?amount=0`;
+      return;
+    }
+
+    let subtotal = 0;
+    const rMap = { 'r1': 'Blaze Kitchen', 'r2': "Grandma's Table", 'r3': 'Wok Express', 'r4': 'Tandoori Flame', 'r5': 'Burger & Co.', 'r6': 'Sweet Spot' };
+
+    container.innerHTML = itemIds.map(id => {
+      const item = menuItems.find(m => m.id == id);
+      if (!item) return '';
+      const qty = cart[id];
+      const itemTotal = item.price * qty;
+      subtotal += itemTotal;
+      const itemImg = item.img || item.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500';
+      const rName = item.restaurant || rMap[item.restId] || 'Partner Kitchen';
+
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--line);">
+          <div style="display:flex; gap:16px; align-items:center;">
+            <img src="${itemImg}" alt="${item.name}" style="width:60px; height:60px; border-radius:10px; object-fit:cover;" onerror="this.onerror=null; this.src='/food_images/dish_' + item.id + '.jpg';">
+            <div>
+              <div style="font-weight:800; color:var(--ink); font-size:15px;">${item.name}</div>
+              <div style="font-size:12px; color:var(--gold);">${rName} • ${fmt(item.price)} each</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:16px;">
+            <div class="qty-stepper">
+              <button onclick="removeFromCart(${item.id}); renderCheckoutCart();">−</button>
+              <span>${qty}</span>
+              <button onclick="addToCart(${item.id}); renderCheckoutCart();">+</button>
+            </div>
+            <span style="font-weight:800; color:var(--ink); width:70px; text-align:right;">${fmt(itemTotal)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    let discount = 0;
+    if (activeCoupon) {
+      if (activeCoupon.type === 'percent') discount = Math.min((subtotal * activeCoupon.value) / 100, activeCoupon.maxDiscount || 999);
+      else discount = activeCoupon.value;
+    }
+
+    const finalPay = Math.max(0, subtotal - discount);
+
+    document.getElementById('cartSubtotal').textContent = fmt(subtotal);
+    document.getElementById('cartDiscount').textContent = `-₹${Math.round(discount)}`;
+    document.getElementById('cartTotal').textContent = fmt(finalPay);
+
+    const upiUrl = `upi://pay?pa=benayaseraya66-1@okhdfcbank&pn=FOODY%20Delivery&am=${finalPay}&cu=INR&tn=Foody%20Order`;
+    const upiDeepBtn = document.getElementById('upiDeepLinkBtn');
+    if (upiDeepBtn) upiDeepBtn.href = upiUrl;
+
+    const qrBadge = document.getElementById('qrAmountBadge');
+    if (qrBadge) qrBadge.textContent = fmt(finalPay);
+
+    const qrImg = document.getElementById('upiQrImg');
+    if (qrImg) {
+      qrImg.src = `${API_BASE}/qr?amount=${finalPay}&t=${Date.now()}`;
+      qrImg.onerror = function() {
+        this.onerror = null;
+        this.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
+      };
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderHeader('checkout');
+
+    const user = getCurrentUser();
+    if (!user) {
+      showToast('🔒 Please sign in to view cart & place orders');
+      setTimeout(() => { window.location.href = 'login.html'; }, 500);
+      return;
+    }
+
+    loadCheckoutPage();
+
+    document.querySelectorAll('input[name="payMethod"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        document.querySelectorAll('.pay-option').forEach(el => el.classList.remove('selected'));
+        e.target.closest('.pay-option').classList.add('selected');
+
+        const upiBox = document.getElementById('upiQrBox');
+        if (e.target.value.includes('UPI')) upiBox.style.display = 'block';
+        else upiBox.style.display = 'none';
+      });
+    });
+
+    document.getElementById('applyCouponBtn').onclick = async () => {
+      const code = document.getElementById('couponCode').value.trim();
+      const cart = getCart();
+      const itemIds = Object.keys(cart);
+      if (!code || itemIds.length === 0) return;
+
+      const subtotal = itemIds.reduce((s, id) => {
+        const item = menuItems.find(m => m.id == id);
+        return s + (item ? item.price * cart[id] : 0);
+      }, 0);
+
+      try {
+        const res = await fetch(`${API_BASE}/coupons/apply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, subtotal })
+        });
+        const data = await res.json();
+        if (data.success) {
+          activeCoupon = { code: data.code, value: data.discount, type: 'flat' };
+          document.getElementById('couponMsg').textContent = `✓ Promo Coupon ${data.code} Applied! Saved ₹${data.discount}`;
+          renderCheckoutCart();
+        } else {
+          document.getElementById('couponMsg').style.color = 'var(--flame)';
+          document.getElementById('couponMsg').textContent = `✕ ${data.message}`;
+        }
+      } catch (e) { console.error(e); }
+    };
+
+    document.getElementById('checkoutBtn').onclick = () => {
+      const user = getCurrentUser();
+      if (!user) {
+        showToast('Please sign in to complete payment');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const cart = getCart();
+      const itemIds = Object.keys(cart);
+      if (itemIds.length === 0) {
+        showToast('Your cart is empty!');
+        return;
+      }
+
+      const selectedPay = document.querySelector('input[name="payMethod"]:checked').value;
+      const subtotal = itemIds.reduce((s, id) => {
+        const item = menuItems.find(m => m.id == id);
+        return s + (item ? item.price * cart[id] : 0);
+      }, 0);
+      const discount = activeCoupon ? activeCoupon.value : 0;
+      const finalAmount = Math.max(0, subtotal - discount);
+
+      pendingCheckoutData = {
+        selectedPay,
+        orderItems: itemIds.map(id => {
+          const m = menuItems.find(item => item.id == id);
+          return { id: Number(id), name: m.name, price: m.price, qty: cart[id] };
+        }),
+        subtotal,
+        discount,
+        finalAmount
+      };
+
+      if (selectedPay.includes('Card') || selectedPay.includes('Net Banking')) {
+        document.getElementById('gatewayMethodTitle').textContent = selectedPay;
+        document.getElementById('gatewayPayAmount').textContent = fmt(finalAmount);
+        document.getElementById('gatewayInputStep').style.display = 'block';
+        document.getElementById('gatewayOtpStep').style.display = 'none';
+        document.getElementById('paymentGatewayModal').classList.add('open');
+      } else {
+        processOrderPlacement(selectedPay, finalAmount);
+      }
+    };
+
+    document.getElementById('gatewayProceedOtpBtn').onclick = () => {
+      document.getElementById('gatewayInputStep').style.display = 'none';
+      document.getElementById('gatewayOtpStep').style.display = 'block';
+    };
+
+    document.getElementById('gatewayVerifyOtpBtn').onclick = () => {
+      document.getElementById('paymentGatewayModal').classList.remove('open');
+      processOrderPlacement(pendingCheckoutData.selectedPay, pendingCheckoutData.finalAmount);
+    };
+
+    async function processOrderPlacement(selectedPay, finalAmount) {
+      const user = getCurrentUser();
+      try {
+        const payRes = await fetch(`${API_BASE}/payment/process`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paymentMethod: selectedPay, amount: finalAmount, userEmail: user.email })
+        });
+        const payData = await payRes.json();
+
+        if (payData.success) {
+          const orderRes = await fetch(`${API_BASE}/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userEmail: user.email,
+              userName: user.name,
+              items: pendingCheckoutData.orderItems,
+              totalAmount: pendingCheckoutData.subtotal,
+              discount: pendingCheckoutData.discount,
+              finalAmount: finalAmount,
+              paymentMethod: selectedPay,
+              paymentTxn: payData.transactionId,
+              etaMin: 15
+            })
+          });
+          const orderData = await orderRes.json();
+
+          if (orderData.success) {
+            clearCart();
+            showToast(`🔥 Order #${orderData.order.id} Placed Successfully!`);
+            setTimeout(() => {
+              window.location.href = 'orders.html';
+            }, 800);
+          }
+        }
+      } catch (e) { console.error(e); }
+    }
+  });
+</script>
+</body>
+</html>

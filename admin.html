@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOODY Admin Console — Kitchen & Menu Management</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .admin-form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .form-grid-2, .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .img-preview-box {
+      width: 70px;
+      height: 70px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      object-fit: cover;
+      background: #1e1916;
+    }
+    .dish-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+    }
+    .rest-admin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all .2s;
+    }
+    .rest-admin-card:hover {
+      border-color: var(--line-light);
+      transform: translateY(-2px);
+    }
+    .rest-admin-banner {
+      height: 120px;
+      width: 100%;
+      object-fit: cover;
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+
+<header id="mainHeader"></header>
+
+<!-- ACCESS RESTRICTION BANNER FOR NON-ADMINS -->
+<div id="adminAuthBarrier" style="display:none; max-width:680px; margin:80px auto; text-align:center; background:var(--bg-card); border:1px solid var(--line); border-radius:18px; padding:48px 32px;">
+  <div style="font-size:52px; margin-bottom:16px;">🔒</div>
+  <h2 style="font-size:24px; color:var(--ink); margin-bottom:12px;">Admin Authentication Required</h2>
+  <p style="color:var(--ink-dim); line-height:1.7; margin-bottom:24px;">
+    This console provides direct live access to restaurant database inventory, partner kitchens, and customer orders. Please sign in with an Administrator account to proceed.
+  </p>
+  <div style="display:flex; justify-content:center; gap:16px;">
+    <a href="login.html" class="btn-primary" style="display:inline-block; width:auto; padding:12px 28px;">Sign In as Admin</a>
+    <a href="index.html" class="add-btn" style="display:inline-block; width:auto; padding:12px 28px; text-decoration:none;">Back to Storefront</a>
+  </div>
+</div>
+
+<main id="adminMainContent" class="container" style="padding-top:100px; padding-bottom:60px;">
+  
+  <!-- HERO BANNER -->
+  <div class="admin-hero">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+      <div>
+        <div style="display:inline-flex; align-items:center; gap:8px; padding:4px 12px; background:rgba(232,168,56,0.12); border:1px solid rgba(232,168,56,0.3); border-radius:20px; margin-bottom:10px;">
+          <span style="font-size:11px; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.05em;">👑 Central Operations Console</span>
+        </div>
+        <h1 style="font-family:var(--font-heading); font-size:32px; font-weight:900; color:var(--ink); margin-bottom:6px;">
+          Kitchen & Menu Administration
+        </h1>
+        <p style="color:var(--ink-dim); font-size:14px;">
+          Oversee active restaurant tie-ups, manage menu inventory, update live stock, and monitor customer orders.
+        </p>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button onclick="switchTab('items')" class="action-btn-sm btn-outline" style="padding:10px 16px; font-size:12px;">
+          🍽️ Manage Items
+        </button>
+        <button onclick="switchTab('restaurants')" class="action-btn-sm btn-outline" style="padding:10px 16px; font-size:12px;">
+          🏪 Manage Restaurants
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS KPI BAR -->
+  <div class="admin-stat-grid">
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon">🍽️</div>
+      <div>
+        <div class="admin-stat-val" id="statDishesCount">-</div>
+        <div class="admin-stat-lbl">Active Menu Items</div>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon">🏪</div>
+      <div>
+        <div class="admin-stat-val" id="statRestsCount">-</div>
+        <div class="admin-stat-lbl">Partner Restaurants</div>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon">📦</div>
+      <div>
+        <div class="admin-stat-val" id="statOrdersCount">-</div>
+        <div class="admin-stat-lbl">Customer Orders</div>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon">🍃</div>
+      <div>
+        <div class="admin-stat-val" style="font-size:16px; color:#81C784;" id="statDbEngine">MongoDB Active</div>
+        <div class="admin-stat-lbl">Database Engine</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <div class="admin-tabs-bar">
+    <button class="admin-tab-btn active" id="tabBtnItems" onclick="switchTab('items')">
+      🍽️ Available Items (<span id="tabCountItems">0</span>)
+    </button>
+    <button class="admin-tab-btn" id="tabBtnAddDish" onclick="switchTab('addDish')">
+      ➕ Add New Item
+    </button>
+    <button class="admin-tab-btn" id="tabBtnRestaurants" onclick="switchTab('restaurants')">
+      🏪 Available Restaurants (<span id="tabCountRests">0</span>)
+    </button>
+    <button class="admin-tab-btn" id="tabBtnAddRest" onclick="switchTab('addRest')">
+      ➕ Add Restaurant
+    </button>
+    <button class="admin-tab-btn" id="tabBtnOrders" onclick="switchTab('orders')">
+      📦 Live Orders Monitor
+    </button>
+  </div>
+
+  <!-- ==================== TAB 1: VIEW AVAILABLE ITEMS ==================== -->
+  <div id="sectionItems">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+      <div style="display:flex; gap:12px; align-items:center; flex:1; max-width:520px;">
+        <input type="text" id="searchItemInput" class="form-input" placeholder="🔍 Search available dishes by name or category..." oninput="filterItemsTable()" style="margin:0;">
+        <select id="filterCategorySelect" class="form-input" onchange="filterItemsTable()" style="margin:0; width:180px;">
+          <option value="all">All Categories</option>
+          <option value="mains">Mains</option>
+          <option value="snacks">Snacks</option>
+          <option value="beverages">Beverages</option>
+          <option value="desserts">Desserts</option>
+          <option value="sides">Sides</option>
+        </select>
+      </div>
+
+      <button onclick="switchTab('addDish')" class="btn-primary" style="width:auto; padding:10px 20px; font-size:12px;">
+        ➕ Add New Item
+      </button>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">Image</th>
+            <th>Dish Name</th>
+            <th>Category</th>
+            <th>Partner Kitchen</th>
+            <th>Price</th>
+            <th>Stock Status</th>
+            <th>Prep</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="itemsTableBody">
+          <tr>
+            <td colspan="8" style="text-align:center; padding:30px; color:var(--ink-dim);">Loading available menu items...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: ADD NEW ITEM FORM ==================== -->
+  <div id="sectionAddDish" style="display:none;">
+    <div class="admin-form-card" style="max-width:850px; margin:0 auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--line); padding-bottom:12px;">
+        <div>
+          <h3 style="font-family:var(--font-heading); font-size:20px; color:var(--ink);">➕ Add New Dish to Menu</h3>
+          <p style="font-size:12px; color:var(--ink-dim); margin-top:4px;">Item will be immediately saved to the database and displayed across customer storefronts.</p>
+        </div>
+        <button onclick="switchTab('items')" class="action-btn-sm btn-outline">✕ Cancel</button>
+      </div>
+
+      <form id="formAddDish" onsubmit="handleCreateDish(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Dish Name *</label>
+            <input type="text" id="dishName" class="form-input" required placeholder="e.g. Truffle Parmesan Fries">
+          </div>
+          <div class="form-group">
+            <label>Price (₹) *</label>
+            <input type="number" id="dishPrice" class="form-input" required min="10" placeholder="249">
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="dishCategory" class="form-input" required>
+              <option value="mains">Mains</option>
+              <option value="snacks">Snacks</option>
+              <option value="beverages">Beverages</option>
+              <option value="desserts">Desserts</option>
+              <option value="sides">Sides</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Partner Restaurant *</label>
+            <select id="dishRestaurantSelect" class="form-input" required>
+              <option value="">Select Restaurant...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Initial Stock (Portions)</label>
+            <input type="number" id="dishStock" class="form-input" value="10" min="0" placeholder="10">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Preparation Time (minutes)</label>
+            <input type="number" id="dishPrep" class="form-input" value="15" min="1" placeholder="15">
+          </div>
+          <div class="form-group">
+            <label>Dispatch Mode</label>
+            <select id="dishInstant" class="form-input">
+              <option value="true">🔥 Instant Dispatch (Pre-prepped)</option>
+              <option value="false">👨‍🍳 Fresh Cooked to Order</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Dish Image *</label>
+          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+            <div style="flex:1; min-width:260px;">
+              <div style="display:flex; gap:8px; align-items:center;">
+                <label class="action-btn-sm btn-outline" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:10px 16px; background:rgba(255,255,255,0.05); font-weight:700;">
+                  📁 Upload Food Image
+                  <input type="file" id="dishImageFile" accept="image/*" style="display:none;" onchange="handleFileUpload(event, 'dishImage', 'dishPreview', 'dishUploadStatus')">
+                </label>
+                <span id="dishUploadStatus" style="font-size:12px; color:var(--gold);">Upload from device or enter path below</span>
+              </div>
+            </div>
+            <img id="dishPreview" src="/food_images/dish_1.jpg" class="img-preview-box" alt="Dish Preview">
+          </div>
+
+          <label style="font-size:11px; color:var(--ink-dim); text-transform:uppercase;">Image File Path or URL (Auto-updated on Upload)</label>
+          <input type="text" id="dishImage" class="form-input" style="margin-bottom:8px;" required value="/food_images/dish_1.jpg" placeholder="Enter image URL or select file above" oninput="updateImagePreview(this.value, 'dishPreview')">
+          
+          <div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:11px; color:var(--ink-dim);">Sample Presets:</span>
+            <button type="button" class="action-btn-sm btn-outline" onclick="selectPresetImg('/food_images/dish_1.jpg')">Fries</button>
+            <button type="button" class="action-btn-sm btn-outline" onclick="selectPresetImg('/food_images/dish_2.jpg')">Cold Brew</button>
+            <button type="button" class="action-btn-sm btn-outline" onclick="selectPresetImg('/food_images/dish_3.jpg')">Spring Rolls</button>
+            <button type="button" class="action-btn-sm btn-outline" onclick="selectPresetImg('/food_images/dish_4.jpg')">Butter Chicken</button>
+            <button type="button" class="action-btn-sm btn-outline" onclick="selectPresetImg('/food_images/dish_11.jpg')">Burger</button>
+            <button type="button" class="action-btn-sm btn-outline" onclick="selectPresetImg('/food_images/dish_18.jpg')">Biryani</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Item Description</label>
+          <input type="text" id="dishDesc" class="form-input" placeholder="Crisp description of ingredients and chef specialties...">
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
+          <button type="button" class="action-btn-sm btn-outline" onclick="switchTab('items')">Cancel</button>
+          <button type="submit" class="btn-primary" style="width:auto; padding:12px 32px;">➕ Save Item to Live Database</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: VIEW AVAILABLE RESTAURANTS ==================== -->
+  <div id="sectionRestaurants" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+      <div style="flex:1; max-width:400px;">
+        <input type="text" id="searchRestInput" class="form-input" placeholder="🔍 Search restaurants by name, address or cuisine..." oninput="filterRestaurantsGrid()" style="margin:0;">
+      </div>
+
+      <button onclick="switchTab('addRest')" class="btn-primary" style="width:auto; padding:10px 20px; font-size:12px;">
+        ➕ Add New Restaurant
+      </button>
+    </div>
+
+    <div id="restaurantsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px;">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: ADD NEW RESTAURANT FORM ==================== -->
+  <div id="sectionAddRest" style="display:none;">
+    <div class="admin-form-card" style="max-width:850px; margin:0 auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--line); padding-bottom:12px;">
+        <div>
+          <h3 style="font-family:var(--font-heading); font-size:20px; color:var(--ink);">➕ Register New Restaurant Partner</h3>
+          <p style="font-size:12px; color:var(--ink-dim); margin-top:4px;">Adds a verified cloud kitchen or restaurant partner to the active network directory.</p>
+        </div>
+        <button onclick="switchTab('restaurants')" class="action-btn-sm btn-outline">✕ Cancel</button>
+      </div>
+
+      <form id="formAddRest" onsubmit="handleCreateRestaurant(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Restaurant Name *</label>
+            <input type="text" id="restName" class="form-input" required placeholder="e.g. Royal Punjab Kitchen">
+          </div>
+          <div class="form-group">
+            <label>Outlet Address / Area *</label>
+            <input type="text" id="restAddress" class="form-input" required placeholder="e.g. Koramangala 5th Block">
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label>Cuisines (Comma Separated) *</label>
+            <input type="text" id="restCuisines" class="form-input" required placeholder="North Indian, Mughlai, Rolls">
+          </div>
+          <div class="form-group">
+            <label>Initial Rating (1.0 to 5.0)</label>
+            <input type="number" step="0.1" id="restRating" class="form-input" value="4.8" min="1" max="5">
+          </div>
+          <div class="form-group">
+            <label>Kitchen Model</label>
+            <select id="restDark" class="form-input">
+              <option value="true">☁️ Cloud / Dark Kitchen</option>
+              <option value="false">🍽️ Traditional Dine-In Partner</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Restaurant Logo / Thumbnail Image *</label>
+          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="flex:1; min-width:260px;">
+              <div style="display:flex; gap:8px; align-items:center;">
+                <label class="action-btn-sm btn-outline" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:10px 16px; background:rgba(255,255,255,0.05); font-weight:700;">
+                  📁 Upload Logo File
+                  <input type="file" id="restLogoFile" accept="image/*" style="display:none;" onchange="handleFileUpload(event, 'restImage', 'restImgPreview', 'restLogoStatus')">
+                </label>
+                <span id="restLogoStatus" style="font-size:12px; color:var(--gold);">Upload file or enter URL below</span>
+              </div>
+            </div>
+            <img id="restImgPreview" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600" class="img-preview-box" alt="Logo Preview">
+          </div>
+          <input type="text" id="restImage" class="form-input" required value="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600" oninput="updateImagePreview(this.value, 'restImgPreview')" placeholder="Logo image path or URL">
+        </div>
+
+        <div class="form-group">
+          <label>Restaurant Cover Banner Image</label>
+          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="flex:1; min-width:260px;">
+              <div style="display:flex; gap:8px; align-items:center;">
+                <label class="action-btn-sm btn-outline" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:10px 16px; background:rgba(255,255,255,0.05); font-weight:700;">
+                  📁 Upload Cover Banner
+                  <input type="file" id="restCoverFile" accept="image/*" style="display:none;" onchange="handleFileUpload(event, 'restCover', 'restCoverPreview', 'restCoverStatus')">
+                </label>
+                <span id="restCoverStatus" style="font-size:12px; color:var(--gold);">Upload banner file or enter URL below</span>
+              </div>
+            </div>
+            <img id="restCoverPreview" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200" class="img-preview-box" style="width:120px;" alt="Cover Preview">
+          </div>
+          <input type="text" id="restCover" class="form-input" value="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200" oninput="updateImagePreview(this.value, 'restCoverPreview')" placeholder="Cover banner path or URL">
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
+          <button type="button" class="action-btn-sm btn-outline" onclick="switchTab('restaurants')">Cancel</button>
+          <button type="submit" class="btn-primary" style="width:auto; padding:12px 32px;">➕ Register Restaurant Partner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: LIVE ORDERS MONITOR ==================== -->
+  <div id="sectionOrders" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="font-family:var(--font-heading); font-size:18px; color:var(--ink);">📦 Live Customer Orders</h3>
+      <button onclick="loadOrdersData()" class="action-btn-sm btn-outline">🔄 Refresh Orders</button>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Items Ordered</th>
+            <th>Total Amount</th>
+            <th>Payment</th>
+            <th>Current Stage</th>
+            <th style="text-align:right;">Update Status</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTableBody">
+          <tr>
+            <td colspan="7" style="text-align:center; padding:30px; color:var(--ink-dim);">Loading customer orders...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>© 2026 FOODY Administrative Network. Secure Operations & Inventory Management.</p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  let allMenuItems = [];
+  let allRestaurants = [];
+  let allOrders = [];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Check Authentication & Role
+    const user = getCurrentUser();
+    if (!user || user.role !== 'admin') {
+      document.getElementById('adminAuthBarrier').style.display = 'block';
+      document.getElementById('adminMainContent').style.display = 'none';
+      renderHeader('admin');
+      return;
+    }
+
+    renderHeader('admin');
+    loadDashboardData();
+  });
+
+  async function loadDashboardData() {
+    await Promise.all([loadMenuData(), loadRestaurantsData(), loadOrdersData()]);
+  }
+
+  // --- MENU DATA ---
+  async function loadMenuData() {
+    try {
+      const res = await fetch(`${API_BASE}/menu`);
+      const data = await res.json();
+      allMenuItems = Array.isArray(data) ? data : (data.menuItems || []);
+      
+      document.getElementById('statDishesCount').textContent = allMenuItems.length;
+      document.getElementById('tabCountItems').textContent = allMenuItems.length;
+      renderItemsTable(allMenuItems);
+      populateRestaurantDropdown();
+    } catch (e) {
+      console.error('Failed to load menu data:', e);
+    }
+  }
+
+  function renderItemsTable(items) {
+    const tbody = document.getElementById('itemsTableBody');
+    if (!tbody) return;
+
+    if (!items.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--ink-dim);">No menu items match your search.</td></tr>`;
+      return;
+    }
+
+    const restMap = {};
+    allRestaurants.forEach(r => restMap[r.id] = r.name);
+
+    tbody.innerHTML = items.map(item => {
+      const isOutOfStock = (item.stock === 0);
+      const stockBadge = isOutOfStock
+        ? `<span class="badge-pill danger">Out of Stock (0)</span>`
+        : (item.stock !== null && item.stock <= 4)
+          ? `<span class="badge-pill warning">Low: ${item.stock} left</span>`
+          : `<span class="badge-pill success">In Stock (${item.stock || '∞'})</span>`;
+      
+      const restName = restMap[item.restId] || item.restaurant || 'Partner Kitchen';
+      const imgSrc = item.img || '/food_images/dish_1.jpg';
+
+      return `
+        <tr>
+          <td>
+            <img src="${imgSrc}" class="dish-thumb" alt="${item.name}" onerror="this.onerror=null; this.src='/food_images/dish_1.jpg';">
+          </td>
+          <td>
+            <div style="font-weight:700; color:var(--ink); font-size:14px;">${item.name}</div>
+            <div style="font-size:11px; color:var(--ink-dim); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.desc || 'Fresh gourmet preparation'}</div>
+          </td>
+          <td>
+            <span class="badge-pill info" style="text-transform:capitalize;">${item.category || 'Mains'}</span>
+          </td>
+          <td style="color:var(--gold); font-weight:600; font-size:12px;">${restName}</td>
+          <td style="font-weight:800; color:var(--ink); font-size:14px;">₹${item.price}</td>
+          <td>${stockBadge}</td>
+          <td style="font-size:12px; color:var(--ink-dim);">${item.instant ? '⚡ Instant' : `👨‍🍳 ${item.prep || 15}m`}</td>
+          <td style="text-align:right;">
+            <div style="display:inline-flex; gap:6px;">
+              <button onclick="toggleDishStock(${item.id}, ${isOutOfStock ? 10 : 0})" class="action-btn-sm ${isOutOfStock ? 'btn-warn' : 'btn-outline'}" title="Toggle stock availability">
+                ${isOutOfStock ? '⚡ Restock' : 'Mark Out'}
+              </button>
+              <button onclick="deleteDishItem(${item.id}, '${item.name.replace(/'/g, "\\'")}')" class="action-btn-sm btn-danger" title="Delete from live catalog">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function filterItemsTable() {
+    const kw = (document.getElementById('searchItemInput').value || '').toLowerCase();
+    const cat = document.getElementById('filterCategorySelect').value;
+
+    let filtered = allMenuItems.filter(item => {
+      const matchKw = (item.name || '').toLowerCase().includes(kw) || 
+                      (item.category || '').toLowerCase().includes(kw) ||
+                      (item.desc || '').toLowerCase().includes(kw);
+      const matchCat = (cat === 'all') || ((item.category || '').toLowerCase() === cat.toLowerCase());
+      return matchKw && matchCat;
+    });
+
+    renderItemsTable(filtered);
+  }
+
+  async function toggleDishStock(dishId, newStock) {
+    try {
+      const res = await fetch(`${API_BASE}/admin/menu/${dishId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stock: newStock })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(newStock > 0 ? '✓ Dish restocked to 10 portions' : '✓ Dish marked as Out of Stock');
+        loadMenuData();
+      }
+    } catch (e) {
+      showToast('✕ Error updating stock');
+    }
+  }
+
+  async function deleteDishItem(dishId, dishName) {
+    if (!confirm(`Are you sure you want to permanently delete "${dishName}" from the FOODY database?`)) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/admin/menu/${dishId}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`✓ Removed "${dishName}" from live menu`);
+        loadMenuData();
+      }
+    } catch (e) {
+      showToast('✕ Error deleting dish');
+    }
+  }
+
+  async function handleCreateDish(e) {
+    e.preventDefault();
+    const name = document.getElementById('dishName').value;
+    const price = document.getElementById('dishPrice').value;
+    const category = document.getElementById('dishCategory').value;
+    const restId = document.getElementById('dishRestaurantSelect').value;
+    const stock = document.getElementById('dishStock').value;
+    const prep = document.getElementById('dishPrep').value;
+    const instant = document.getElementById('dishInstant').value === 'true';
+    const image = document.getElementById('dishImage').value;
+    const description = document.getElementById('dishDesc').value;
+
+    try {
+      const res = await fetch(`${API_BASE}/admin/menu`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, price, category, restId, stock, prep, instant, image, description })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`✓ "${name}" added to FOODY database!`);
+        document.getElementById('formAddDish').reset();
+        document.getElementById('dishPreview').src = '/food_images/dish_1.jpg';
+        switchTab('items');
+        loadMenuData();
+      } else {
+        showToast(`✕ ${data.message}`);
+      }
+    } catch (err) {
+      showToast('✕ Failed to create item');
+    }
+  }
+
+  // --- RESTAURANTS DATA ---
+  async function loadRestaurantsData() {
+    try {
+      const res = await fetch(`${API_BASE}/restaurants`);
+      const data = await res.json();
+      allRestaurants = Array.isArray(data) ? data : (data.restaurants || []);
+      
+      document.getElementById('statRestsCount').textContent = allRestaurants.length;
+      document.getElementById('tabCountRests').textContent = allRestaurants.length;
+      renderRestaurantsGrid(allRestaurants);
+      populateRestaurantDropdown();
+    } catch (e) {
+      console.error('Failed to load restaurants:', e);
+    }
+  }
+
+  function renderRestaurantsGrid(restaurants) {
+    const grid = document.getElementById('restaurantsGrid');
+    if (!grid) return;
+
+    if (!restaurants.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--ink-dim);">No restaurants found.</div>`;
+      return;
+    }
+
+    grid.innerHTML = restaurants.map(r => {
+      const cuisines = Array.isArray(r.cuisines) ? r.cuisines.join(', ') : (r.cuisines || 'Multi-Cuisine');
+      const cover = r.coverImage || r.image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200';
+      const logo = r.image || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600';
+      const isActive = (r.status !== 'Inactive');
+
+      return `
+        <div class="rest-admin-card">
+          <img src="${cover}" class="rest-admin-banner" alt="${r.name}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200';">
+          <div style="padding:16px; flex:1; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <h4 style="font-family:var(--font-heading); font-size:16px; font-weight:800; color:var(--ink);">${r.name}</h4>
+                <div style="font-size:11px; color:var(--gold); font-weight:600; margin-top:2px;">📍 ${r.address || 'City Center'}</div>
+              </div>
+              <span class="badge-pill ${isActive ? 'success' : 'danger'}">${r.status || 'Active'}</span>
+            </div>
+
+            <div style="font-size:12px; color:var(--ink-dim);">${cuisines}</div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:12px; border-top:1px solid var(--line);">
+              <div style="font-size:12px; color:var(--gold); font-weight:800;">⭐ ${r.rating || 4.8} rating</div>
+              <div style="display:flex; gap:6px;">
+                <button onclick="toggleRestaurantStatus('${r.id}', '${isActive ? 'Inactive' : 'Active'}')" class="action-btn-sm ${isActive ? 'btn-warn' : 'btn-outline'}">
+                  ${isActive ? 'Deactivate' : 'Activate'}
+                </button>
+                <button onclick="deleteRestaurantItem('${r.id}', '${r.name.replace(/'/g, "\\'")}')" class="action-btn-sm btn-danger">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function filterRestaurantsGrid() {
+    const kw = (document.getElementById('searchRestInput').value || '').toLowerCase();
+    const filtered = allRestaurants.filter(r => {
+      const cuisines = Array.isArray(r.cuisines) ? r.cuisines.join(' ') : (r.cuisines || '');
+      return (r.name || '').toLowerCase().includes(kw) ||
+             (r.address || '').toLowerCase().includes(kw) ||
+             cuisines.toLowerCase().includes(kw);
+    });
+    renderRestaurantsGrid(filtered);
+  }
+
+  async function toggleRestaurantStatus(restId, newStatus) {
+    try {
+      const res = await fetch(`${API_BASE}/restaurants/${restId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`✓ Restaurant status updated to ${newStatus}`);
+        loadRestaurantsData();
+      }
+    } catch (e) {
+      showToast('✕ Error updating restaurant status');
+    }
+  }
+
+  async function deleteRestaurantItem(restId, restName) {
+    if (!confirm(`Are you sure you want to delete partner restaurant "${restName}"?`)) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/restaurants/${restId}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`✓ Removed "${restName}" from directory`);
+        loadRestaurantsData();
+      }
+    } catch (e) {
+      showToast('✕ Error deleting restaurant');
+    }
+  }
+
+  async function handleCreateRestaurant(e) {
+    e.preventDefault();
+    const name = document.getElementById('restName').value;
+    const address = document.getElementById('restAddress').value;
+    const cuisines = document.getElementById('restCuisines').value;
+    const rating = document.getElementById('restRating').value;
+    const dark = document.getElementById('restDark').value === 'true';
+    const image = document.getElementById('restImage').value;
+    const coverImage = document.getElementById('restCover').value;
+
+    try {
+      const res = await fetch(`${API_BASE}/restaurants`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, address, cuisines, rating, dark, image, coverImage })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`✓ "${name}" registered as partner!`);
+        document.getElementById('formAddRest').reset();
+        switchTab('restaurants');
+        loadRestaurantsData();
+      } else {
+        showToast(`✕ ${data.message}`);
+      }
+    } catch (e) {
+      showToast('✕ Failed to register restaurant');
+    }
+  }
+
+  function populateRestaurantDropdown() {
+    const sel = document.getElementById('dishRestaurantSelect');
+    if (!sel || !allRestaurants.length) return;
+    sel.innerHTML = '<option value="">Select Restaurant...</option>' + 
+      allRestaurants.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+  }
+
+  // --- ORDERS DATA ---
+  async function loadOrdersData() {
+    try {
+      const res = await fetch(`${API_BASE}/orders?email=admin@foody.com`);
+      const data = await res.json();
+      allOrders = Array.isArray(data) ? data : (data.orders || []);
+      
+      document.getElementById('statOrdersCount').textContent = allOrders.length;
+      renderOrdersTable(allOrders);
+    } catch (e) {
+      console.error('Failed to load orders:', e);
+    }
+  }
+
+  function renderOrdersTable(orders) {
+    const tbody = document.getElementById('ordersTableBody');
+    if (!tbody) return;
+
+    if (!orders.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--ink-dim);">No customer orders placed yet.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = orders.slice().reverse().map(o => {
+      const itemsDesc = (o.items || []).map(i => `${i.name} × ${i.qty}`).join(', ');
+
+      return `
+        <tr>
+          <td style="font-weight:800; color:var(--gold);">#${o.id}</td>
+          <td>
+            <div style="font-weight:700; color:var(--ink);">${o.userName || 'Customer'}</div>
+            <div style="font-size:11px; color:var(--ink-dim);">${o.userEmail || ''}</div>
+          </td>
+          <td style="font-size:12px; color:var(--ink-dim); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            ${itemsDesc || 'Order Items'}
+          </td>
+          <td style="font-weight:800; color:var(--ink);">₹${o.finalAmount || o.totalAmount}</td>
+          <td>
+            <span class="badge-pill info">${o.paymentMethod || 'UPI'}</span>
+          </td>
+          <td>
+            <span class="badge-pill ${o.status === 'Delivered' ? 'success' : 'warning'}">${o.status || 'Order Placed'}</span>
+          </td>
+          <td style="text-align:right;">
+            <select onchange="updateOrderStatusLive(${o.id}, this.value)" class="form-input" style="margin:0; padding:4px 8px; font-size:11px; width:auto; display:inline-block;">
+              <option value="Order Placed" ${o.status === 'Order Placed' ? 'selected' : ''}>Order Placed</option>
+              <option value="Preparing" ${o.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
+              <option value="Out for Delivery" ${o.status === 'Out for Delivery' ? 'selected' : ''}>Out for Delivery</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function updateOrderStatusLive(orderId, newStatus) {
+    try {
+      const res = await fetch(`${API_BASE}/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`✓ Order #${orderId} status set to ${newStatus}`);
+        loadOrdersData();
+      }
+    } catch (e) {
+      showToast('✕ Error updating order status');
+    }
+  }
+
+  // --- TAB NAVIGATION ---
+  function switchTab(tab) {
+    const tabs = ['items', 'addDish', 'restaurants', 'addRest', 'orders'];
+    tabs.forEach(t => {
+      const sec = document.getElementById(`section${t.charAt(0).toUpperCase() + t.slice(1)}`);
+      const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+      if (sec) sec.style.display = (t === tab) ? 'block' : 'none';
+      if (btn) {
+        if (t === tab) btn.classList.add('active');
+        else btn.classList.remove('active');
+      }
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateImagePreview(val, imgElId) {
+    const img = document.getElementById(imgElId);
+    if (img && val) img.src = val;
+  }
+
+  function selectPresetImg(path) {
+    document.getElementById('dishImage').value = path;
+    updateImagePreview(path, 'dishPreview');
+  }
+
+  async function handleFileUpload(event, targetInputId, previewImgId, statusSpanId) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const statusEl = document.getElementById(statusSpanId);
+    if (statusEl) {
+      statusEl.textContent = '⏳ Uploading image to server...';
+      statusEl.style.color = 'var(--gold)';
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const base64 = e.target.result;
+      const previewImg = document.getElementById(previewImgId);
+      if (previewImg) previewImg.src = base64;
+
+      try {
+        const res = await fetch(`${API_BASE}/upload`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: base64,
+            filename: file.name
+          })
+        });
+        const data = await res.json();
+        if (data.success && data.url) {
+          const inputEl = document.getElementById(targetInputId);
+          if (inputEl) inputEl.value = data.url;
+          if (previewImg) previewImg.src = data.url;
+          if (statusEl) {
+            statusEl.textContent = `✓ Uploaded: ${data.filename} (Ready to save)`;
+            statusEl.style.color = 'var(--fresh)';
+          }
+          showToast('📸 Image uploaded & saved to server successfully!');
+        } else {
+          if (statusEl) {
+            statusEl.textContent = `✕ Upload failed: ${data.message || 'Unknown error'}`;
+            statusEl.style.color = 'var(--flame)';
+          }
+          showToast('✕ Image upload failed');
+        }
+      } catch (err) {
+        console.error('Upload error:', err);
+        if (statusEl) {
+          statusEl.textContent = '✕ Server connection error during upload';
+          statusEl.style.color = 'var(--flame)';
+        }
+        showToast('✕ Upload error');
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+</body>
+</html>

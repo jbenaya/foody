@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOODY — Tie-Up Partner Kitchens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header id="mainHeader"></header>
+
+<main>
+  <div class="rest-cover-hero">
+    <div class="rest-cover-tag">🌟 EXCLUSIVE DIRECT KITCHEN TIE-UPS</div>
+    <h2>OFFICIAL PARTNER RESTAURANTS</h2>
+    <p>We partner directly with top-rated cloud kitchens & authentic restaurants to guarantee 100% fresh preparation, priority kitchen queues, and instant dispatch.</p>
+    
+    <div class="partner-perks-grid">
+      <div class="perk-card">
+        <h5>⚡ 15-Min Express Dispatch</h5>
+        <p>Direct kitchen API integration guarantees immediate chef order acceptance.</p>
+      </div>
+      <div class="perk-card">
+        <h5>🛡️ Certified Hygiene</h5>
+        <p>Strict safety checks and temperature-controlled insulated packaging.</p>
+      </div>
+      <div class="perk-card">
+        <h5>🎁 Direct Member Perks</h5>
+        <p>Exclusive discounts up to 50% off on all partner kitchen menus.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h2>Tie-Up Kitchen Directory</h2>
+    <span class="count" id="restCount">0 kitchens</span>
+    <div class="rule"></div>
+  </div>
+
+  <div class="rest-grid" id="restaurantsGrid"></div>
+</main>
+
+<footer>
+  <p>© 2026 FOODY Delivery Network. Direct Kitchen Tie-Ups & Instant Dispatch.</p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  async function loadRestaurants() {
+    const grid = document.getElementById('restaurantsGrid');
+    const countEl = document.getElementById('restCount');
+    if (!grid) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/restaurants`);
+      const data = await res.json();
+      const restaurants = Array.isArray(data) ? data : (data.restaurants || []);
+
+      if (countEl) countEl.textContent = `${restaurants.length} kitchens`;
+
+      grid.innerHTML = restaurants.map(r => `
+        <div class="rest-card">
+          <div class="rest-img-wrap">
+            <img src="${r.image || r.coverImage || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600'}" alt="${r.name}" class="rest-img" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600';">
+            <span class="tieup-badge">✓ DIRECT TIE-UP</span>
+            <span class="dark-badge">⚡ ${r.eta || '15-25 min'}</span>
+          </div>
+          <div class="rest-card-body">
+            <div class="rest-card-title">
+              <h3>${r.name}</h3>
+              <span class="rest-rating">⭐ ${r.rating || 4.8}</span>
+            </div>
+            <div class="cuisines-list">
+              ${(Array.isArray(r.cuisines) ? r.cuisines : (r.cuisines || 'Multi-Cuisine').split(',')).map(c => `<span class="cuisine-tag">${c.trim ? c.trim() : c}</span>`).join('')}
+            </div>
+            <p style="font-size:12px; color:var(--ink-dim); margin-top:4px;">📍 ${r.address || r.location || 'Central City'}</p>
+            <a href="index.html" class="browse-rest-btn" style="display:block; text-align:center; text-decoration:none; margin-top:auto;">Browse Kitchen Menu</a>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) { console.error(e); }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderHeader('restaurants');
+    loadRestaurants();
+  });
+</script>
+</body>
+</html>
